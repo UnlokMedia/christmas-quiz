@@ -445,12 +445,12 @@
       return '<div class="stub gold" data-at="' + t.at + '"><div class="w">' + esc(t.w) + '</div><div class="e">' + esc(t.en.toLowerCase()) + "</div></div>";
     }).join("");
     return '<div class="reveal">' +
-      '<h1 class="rv-title">' + esc(R.title) + "</h1>" +
-      '<p class="rv-def">' + esc(R.def || "") + "</p>" +
-      '<div class="board flaps" style="--cols:' + cols + '"><div class="board-head"><span>' + esc(R.head) + '</span><span class="cy">' + esc(R.headCy || "") + "</span></div>" +
-      R.lines.map(function () { return flapRowHTML(cols); }).join("") + "</div>" +
       '<div class="rv-tickets">' + tickets + "</div>" +
       '<div class="rv-sub">' + esc(R.sub || "") + "</div>" +
+      '<div class="board flaps" style="--cols:' + cols + '"><div class="board-head"><span>' + esc(R.head) + '</span><span class="cy">' + esc(R.headCy || "") + "</span></div>" +
+      R.lines.map(function () { return flapRowHTML(cols); }).join("") + "</div>" +
+      '<h1 class="rv-title">' + esc(R.title) + "</h1>" +
+      '<p class="rv-def">' + esc(R.def || "") + "</p>" +
       '<div class="gold-ticket"><div class="gk"><span>' + esc(k.kicker) + "</span><span>" + esc(k.no || "") + "</span></div>" +
       '<div class="gt">' + esc(k.title) + "</div>" +
       "<dl>" + k.rows.map(function (r) { return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>"; }).join("") + "</dl>" +
@@ -480,17 +480,20 @@
     stripEl.classList.add("hide");
     var cols = revealCols(), rows = el.querySelectorAll(".board .frow");
     function on(node, fn) { if (!node) return; node.classList.add("on"); node.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" }); if (fn) fn(); }
-    later(function () { on(el.querySelector(".rv-title"), function () { chime(); confetti(reduceMotion ? 60 : 280); }); }, 700);
-    later(function () { on(el.querySelector(".rv-def")); }, 2600);
-    var t = 4600;
-    later(announceChime, t - 400);
+    // 1. his tickets, in the order he won them, slide into the sentence
+    later(function () { on(el.querySelector(".rv-tickets"), punch); }, 900);
+    later(function () { orderTickets(el.querySelector(".rv-tickets")); }, 2400);
+    later(function () { on(el.querySelector(".rv-sub")); }, 3900);
+    // 2. the board says it in English
+    var t = 6400;
+    later(function () { on(el.querySelector(".board")); announceChime(); }, t - 600);
     REVEAL.lines.forEach(function (line, i) { t = Math.max(flapTo(rows[i], fit(line, cols, "centre"), t, true), t) + 700; });
-    later(function () { on(el.querySelector(".rv-tickets"), punch); }, t + 300);
-    later(function () { orderTickets(el.querySelector(".rv-tickets")); }, t + 1700);
-    later(function () { on(el.querySelector(".rv-sub")); }, t + 3200);
-    later(function () { on(el.querySelector(".gold-ticket"), punch); }, t + 4800);
-    later(function () { on(el.querySelector(".gstamp"), thud); }, t + 6200);
-    var after = el.querySelectorAll(".rv-after p"), at = t + 7600;
+    // 3. what that makes him, then his ticket
+    later(function () { on(el.querySelector(".rv-title"), function () { chime(); confetti(reduceMotion ? 60 : 280); }); }, t + 300);
+    later(function () { on(el.querySelector(".rv-def")); }, t + 2100);
+    later(function () { on(el.querySelector(".gold-ticket"), punch); }, t + 3900);
+    later(function () { on(el.querySelector(".gstamp"), thud); }, t + 5300);
+    var after = el.querySelectorAll(".rv-after p"), at = t + 6800;
     for (var i = 0; i < after.length; i++) (function (p, ms) { later(function () { on(p); }, ms); })(after[i], at + i * 2300);
     later(function () { el.classList.add("done"); stripEl.classList.remove("hide"); }, at + after.length * 2300);
   }

@@ -709,6 +709,8 @@ button { font-family: inherit; touch-action: manipulation; -webkit-tap-highlight
 /* ───────── the reveal ───────── */
 
 .reveal { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; gap: clamp(14px, 2.6vh, 26px); padding: clamp(12px, 2.4vh, 30px) 0 28px; text-align: center; }
+.reveal .board { opacity: 0; transform: translateY(14px); transition: opacity 1s ease, transform 1s ease; }
+.reveal .board.on { opacity: 1; transform: none; }
 .rv-title { margin: 0; max-width: 11em; font: 700 clamp(40px, min(11vw, 8.4vh), 84px)/1.02 var(--sign); font-stretch: 90%; color: var(--amber); text-wrap: balance; text-shadow: 0 0 40px rgba(242, 179, 61, .35); opacity: 0; transform: scale(.92); transition: opacity 1.4s ease, transform 1.6s cubic-bezier(.2, 1.2, .3, 1); }
 .rv-title.on { opacity: 1; transform: none; }
 .rv-def { margin: -.3em 0 0; font: italic 400 var(--fs-body)/1.35 var(--sign); color: rgba(241, 230, 204, .85); opacity: 0; transition: opacity 1.6s ease; }
