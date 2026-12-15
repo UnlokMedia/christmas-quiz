@@ -198,22 +198,38 @@ window.QUIZ = {
       title: "The Welsh Round",
       short: "Cymraeg",
       subtitle: "Every answer is a Welsh word",
-      rules: "Every answer is a Welsh word. One point each. Keep your tickets: you'll need them at the end of the line.",
-      tray: "Tickets collected",
+      rules: "Every right answer earns a golden ticket. Keep them safe: you'll need them at the end of the line.",
+      tray: "Golden tickets",
       welsh: true,
       questions: [
-        { q: "Plygain is a Welsh tradition of carol singing in the small hours. On which day is it sung?", options: ["Nadolig", "Pasg", "Calan", "Gŵyl Dewi"], a: "Nadolig", en: "Christmas", note: "Pasg is Easter, Calan is New Year's Day and Gŵyl Dewi is St David's Day." },
-        { q: "Snowdon's Welsh name, Yr Wyddfa, has nothing to do with snow. What is the Welsh word for snow?", options: ["Glaw", "Eira", "Niwl", "Rhew"], a: "Eira", en: "snow", note: "Glaw is rain, niwl is mist and rhew is frost." },
-        { q: "The Ffestiniog Railway in Gwynedd runs steam trains. Which Welsh word for train is on its signs?", options: ["Bws", "Tacsi", "Trên", "Awyren"], a: "Trên", en: "train" },
-        { q: "Complete the Welsh for Merry Christmas: \"Nadolig ___\"", options: ["Llawen", "Hapus", "Mawr", "Da"], a: "Llawen", en: "merry" },
         { q: "In Welsh, December is Rhagfyr. What is the Welsh word for a whole year?", options: ["Wythnos", "Mis", "Blwyddyn", "Diwrnod"], a: "Blwyddyn", en: "year", note: "Wythnos is a week, mis a month and diwrnod a day." },
+        { q: "\"Bara menyn\" is bread and butter. Which little Welsh word means 'and'?", options: ["O", "A", "I", "Y"], a: "A", en: "and", note: "O is from, i is to and y is the." },
+        { q: "Plygain is a Welsh tradition of carol singing in the small hours. On which day is it sung?", options: ["Nadolig", "Pasg", "Calan", "Gŵyl Dewi"], a: "Nadolig", en: "Christmas", note: "Pasg is Easter, Calan is New Year's Day and Gŵyl Dewi is St David's Day." },
+        { q: "\"Nos da\" means good night. In some phrases da softens. Which of these also means 'good'?", options: ["Drwg", "Dda", "Hen", "Bach"], a: "Dda", en: "good", note: "Drwg is bad, hen is old and bach is small." },
         { q: "Newport's Welsh name, Casnewydd, means \"new castle\". Which Welsh word for new is hiding in it?", options: ["Hen", "Newydd", "Mawr", "Bach"], a: "Newydd", en: "new", note: "Hen is old, mawr is big and bach is small." },
-        { q: "Which Welsh word means a cuddle, and also the cosy cupboard under the stairs?", options: ["Hiraeth", "Cariad", "Cwtch", "Hwyl"], a: "Cwtch", en: "cuddle" }
+        { q: "Complete the Welsh for Merry Christmas: \"Nadolig ___\"", options: ["Llawen", "Hapus", "Mawr", "Da"], a: "Llawen", en: "merry" }
       ]
     }
   ],
 
   // The last screen: a departure board for the next service
+  // The bonus puzzle after the last round: the Welsh round's answers, put in order and translated.
+  bonus: {
+    head: "Bonus ticket",
+    headCy: "Tocyn bonws",
+    title: "One last puzzle",
+    ask: "Your golden tickets make a Welsh sentence. Tap them into the right order.",
+    words: ["Nadolig", "Llawen", "a", "Blwyddyn", "Newydd", "Dda"],
+    hints: ["Not quite. Start with the season. The right ones stay put.", "Getting there. \"A\" means \"and\": it joins two greetings."],
+    solved: "Da iawn! That's a proper Welsh sentence.",
+    trHead: "Translate",
+    trHeadCy: "Cyfieithwch",
+    askEn: "Now, what does it mean?",
+    options: ["Happy birthday and many happy returns.", "Merry Christmas and a Happy New Year.", "Christmas is cancelled until next year.", "Good night and sleep well."],
+    a: "Merry Christmas and a Happy New Year.",
+    missed: "Close. Here's what it really says."
+  },
+
   ending: {
     head: "Next service",
     headCy: "Gwasanaeth nesaf",

@@ -46,8 +46,13 @@
 
   var Q = window.QUIZ;
   var ROUNDS = Q.rounds.slice();
-  var ENDING = Q.ending;
-  if (payload) { ROUNDS[ROUNDS.length - 1] = payload.round; ENDING = payload.ending; }
+  var ENDING = Q.ending, BONUS = Q.bonus || null, REVEAL = null;
+  if (payload) {
+    ROUNDS[ROUNDS.length - 1] = payload.round;
+    if (payload.ending) ENDING = payload.ending;
+    if (payload.bonus) BONUS = payload.bonus;
+    REVEAL = payload.reveal || null;
+  }
 
   var KEY = "tcq.progress." + mode;
   var SOUND_KEY = "tcq.sound";
@@ -114,6 +119,7 @@
       if (ri < ROUNDS.length - 1) s.push({ type: "scores", ri: ri });
     });
     s.push({ type: "final" });
+    if (BONUS) s.push({ type: "bonus" });
     s.push({ type: "ending" });
     slides = s;
     TOTAL = qn;
@@ -183,6 +189,7 @@
     return sl.type === "question" ? "Round " + (sl.ri + 1) + " · " + "Question " + (sl.qi + 1) + " of " + sl.r.questions.length
       : sl.type === "round" ? "Round " + (sl.ri + 1) + " of " + ROUNDS.length
       : sl.type === "ending" ? "End of the line"
+      : sl.type === "bonus" ? "Bonus ticket"
       : sl.type === "final" ? "Terminus" : "Between stations";
   }
 
@@ -230,6 +237,7 @@
     clearTimers();
     hangFestoon();
     stopConfetti();
+    appEl.classList.remove("hush", "lit");
     var sl = slides[state.slide];
     var html = "";
 
@@ -278,6 +286,14 @@
         "</div>";
     }
 
+    else if (sl.type === "bonus") {
+      html = routeHTML(ROUNDS.length, "Bonus ticket") + bonusHTML(false);
+    }
+
+    else if (sl.type === "ending" && REVEAL) {
+      html = revealHTML();
+    }
+
     else if (sl.type === "ending") {
       html = routeHTML(ROUNDS.length, "End of the line") +
         '<div class="centre ending"><div class="board flaps" style="--cols:' + endCols() + '"><div class="board-head"><span>' + esc(ENDING.head) + '</span><span class="cy">' + esc(ENDING.headCy || "") + "</span></div>" +
@@ -319,7 +335,7 @@
     } else if (sl.type === "scores" || sl.type === "final") {
       fillScores(sl);
     } else if (sl.type === "ending") {
-      playEnding();
+      if (REVEAL) playReveal(); else playEnding();
     }
   }
 
@@ -348,14 +364,14 @@
   // the Welsh round's tickets, along the bottom of its questions and the last screen
   function renderTray(sl, animateLast) {
     var ri = ROUNDS.length - 1, r = ROUNDS[ri];
-    var show = r.tray && ((sl.type === "question" && sl.ri === ri) || sl.type === "ending");
+    var show = r.tray && ((sl.type === "question" && sl.ri === ri) || (sl.type === "ending" && !REVEAL));
     if (!show) { trayEl.hidden = true; return; }
     var upto = sl.type === "ending" ? r.questions.length : sl.qi + (answered(sl) ? 1 : 0);
     var stubs = [];
     for (var i = 0; i < upto; i++) {
       var q = r.questions[i], got = state.picks[qid(ri, i)] === rightIndex(q);
       var tilt = ((i * 37) % 7) - 3;
-      stubs.push('<div class="stub' + (animateLast && i === upto - 1 ? " new" : "") + (got ? "" : " miss") + '" style="--tilt:' + tilt + 'deg"><div class="w">' + esc(q.a) + '</div><div class="e">' + esc(String(q.en || "").toLowerCase()) + "</div></div>");
+      stubs.push('<div class="stub' + (got ? " gold" : "") + (animateLast && i === upto - 1 ? " new" : "") + (got ? "" : " miss") + '" style="--tilt:' + tilt + 'deg"><div class="w">' + esc(q.a) + '</div><div class="e">' + esc(String(q.en || "").toLowerCase()) + "</div></div>");
     }
     trayEl.hidden = false;
     trayEl.classList.toggle("at-end", sl.type === "ending");
@@ -370,8 +386,11 @@
     var go = $("#go");
     var last = state.slide === slides.length - 1;
     go.hidden = last;
-    go.disabled = sl.type === "question" && !answered(sl);
-    go.textContent = sl.type === "question" ? (answered(sl) ? "Next" : "Pick an answer") : sl.type === "final" ? "One more board" : "Next";
+    var b = state.bonus || {};
+    go.disabled = (sl.type === "question" && !answered(sl)) || (sl.type === "bonus" && b.tr == null);
+    go.textContent = sl.type === "question" ? (answered(sl) ? "Next" : "Pick an answer")
+      : sl.type === "bonus" ? (b.tr != null ? "Next" : b.solved ? "Pick a meaning" : "Your move")
+      : sl.type === "final" ? (BONUS ? "Bonus round" : "One more board") : "Next";
     $("#again").hidden = !last;
     var cells = stripEl.querySelectorAll(".sc .cell"), txt = fit(String(score()), 3, "right");
     for (var k = 0; k < cells.length; k++) setCh(cells[k], txt[k]);
@@ -407,6 +426,190 @@
       if (e) e.classList.add("done");
       if (ENDING.announce) later(function () { chime(); confetti(reduceMotion ? 60 : 220); }, 1400);
     }, t);
+  }
+
+  /* ───────── the bonus puzzle: put the golden tickets in order, then say what it means ───────── */
+
+  function norm(w) { return String(w).trim().toLowerCase(); }
+  function bstate() {
+    var N = BONUS.words.length;
+    if (!state.bonus || !state.bonus.slots || state.bonus.slots.length !== N) {
+      state.bonus = { slots: [], locked: [], tries: 0, solved: false, tr: null };
+      for (var i = 0; i < N; i++) state.bonus.slots.push(null);
+    }
+    return state.bonus;
+  }
+  // the tickets, in the order they were collected (the round's question order)
+  function bonusTickets() {
+    var ri = ROUNDS.length - 1;
+    return ROUNDS[ri].questions.map(function (q, i) {
+      return { w: q.a, en: q.en || "", got: state.picks[qid(ri, i)] === rightIndex(q) };
+    });
+  }
+  function slotRight(b, T, s) { return b.slots[s] != null && norm(T[b.slots[s]].w) === norm(BONUS.words[s]); }
+
+  var bonusMsg = "", bonusIn = -1, bonusShake = false, bonusFlash = false;
+  function bonusHTML(quiet) {
+    var b = bstate(), T = bonusTickets(), placed = {};
+    b.slots.forEach(function (t) { if (t != null) placed[t] = 1; });
+    function stub(i, attrs, cls) {
+      var gold = T[i].got || b.solved;
+      return '<button type="button" class="stub tk' + (gold ? " gold" : "") + cls + '" ' + attrs + '><span class="w">' + esc(T[i].w) +
+        '</span><span class="e">' + esc(T[i].en.toLowerCase()) + "</span></button>";
+    }
+    var rail = b.slots.map(function (t, s) {
+      if (t == null) return '<span class="slot" aria-hidden="true"></span>';
+      var lock = b.solved || b.locked.indexOf(s) >= 0;
+      return stub(t, (lock ? 'disabled aria-disabled="true"' : 'data-unplace="' + s + '" aria-label="Take back ' + esc(T[t].w) + '"') + ' style="--i:' + s + '"',
+        (lock ? " locked" : "") + (s === bonusIn ? " in" : ""));
+    }).join("");
+    var pool = T.map(function (t, i) { return placed[i] ? "" : stub(i, 'data-place="' + i + '"', ""); }).join("");
+    var tr = "";
+    if (b.solved) {
+      var right = rightIndex(BONUS), done = b.tr != null;
+      tr = '<div class="ticket tr-ticket' + (done ? " answered" + (b.tr === right ? " got" : " missed") : "") + '" style="--card:#e9dcbd">' +
+        '<div class="tk-head"><span>' + esc(BONUS.trHead || "") + '</span><span class="date">' + esc(BONUS.trHeadCy || "") + "</span></div>" +
+        '<div class="tk-q">' + esc(BONUS.askEn) + "</div>" +
+        '<div class="opts">' + BONUS.options.map(function (o, i) {
+          var cls = "opt" + (i === right ? " right" : "") + (i === b.tr ? " picked" : "");
+          return '<button type="button" class="' + cls + '" data-tr="' + i + '"' + (done ? " disabled" : "") + '><span class="l">' + "ABCD"[i] + '</span><span class="v">' + esc(o) + "</span>" +
+            (done && i === right ? TICK : done && i === b.tr ? CROSS : "") + "</button>";
+        }).join("") + "</div></div>";
+    }
+    var msg = bonusMsg || (b.solved ? (b.tr != null && b.tr !== rightIndex(BONUS) ? BONUS.missed : BONUS.solved) : "");
+    var cls = "bonus" + (b.solved ? " solved" : "") + (quiet ? " just" : "") + (bonusFlash ? " flash" : "") + (b.tr != null && !quiet ? " sinking sunk dawn" : "");
+    return '<div class="' + cls + '">' +
+      '<div class="bonus-head"><span>' + esc(BONUS.head) + '</span><span class="cy">' + esc(BONUS.headCy || "") + "</span></div>" +
+      '<div class="bonus-title">' + esc(BONUS.title) + "</div>" +
+      '<p class="bonus-ask">' + esc(BONUS.ask) + "</p>" +
+      '<div class="rail' + (bonusShake ? " shake" : "") + '" aria-label="Your sentence">' + rail + "</div>" +
+      '<div class="sink"><span>' + esc(BONUS.a) + "</span></div>" +
+      '<p class="bonus-msg" aria-live="polite">' + esc(msg) + "</p>" +
+      (pool ? '<div class="pool" aria-label="Your tickets">' + pool + "</div>" : "") +
+      (!b.solved && b.tries >= 2 ? '<button type="button" class="btn quiet showme" data-act="showme">Show me</button>' : "") +
+      tr + "</div>";
+  }
+  function refreshBonus() {
+    var el = screenEl.querySelector(".bonus");
+    if (!el) return;
+    var tmp = document.createElement("div");
+    tmp.innerHTML = bonusHTML(true);
+    el.parentNode.replaceChild(tmp.firstChild, el);
+    bonusIn = -1; bonusShake = false; bonusFlash = false;
+    renderStrip(slides[state.slide]);
+  }
+  function bonusPlace(i) {
+    var b = bstate();
+    if (b.solved) return;
+    var s = b.slots.indexOf(null);
+    if (s < 0 || b.slots.indexOf(i) >= 0) return;
+    b.slots[s] = i; save();
+    punch();
+    bonusMsg = ""; bonusIn = s;
+    refreshBonus();
+    if (b.slots.indexOf(null) < 0) later(bonusCheck, 500);
+  }
+  function bonusUnplace(s) {
+    var b = bstate();
+    if (b.solved || b.locked.indexOf(s) >= 0 || b.slots[s] == null) return;
+    b.slots[s] = null; save();
+    bonusMsg = "";
+    refreshBonus();
+  }
+  function bonusCheck() {
+    var b = bstate(), T = bonusTickets(), ok = true;
+    for (var s = 0; s < b.slots.length; s++) if (!slotRight(b, T, s)) ok = false;
+    if (ok) { bonusSolve(); return; }
+    // keep the ones in the right place, hand the rest back
+    b.tries++;
+    for (s = 0; s < b.slots.length; s++) {
+      if (slotRight(b, T, s)) { if (b.locked.indexOf(s) < 0) b.locked.push(s); }
+      else b.slots[s] = null;
+    }
+    save();
+    thud();
+    bonusMsg = BONUS.hints[Math.min(b.tries, BONUS.hints.length) - 1] || "";
+    bonusShake = true;
+    refreshBonus();
+  }
+  function bonusShowMe() {
+    var b = bstate(), T = bonusTickets(), used = {};
+    b.slots = BONUS.words.map(function (w) {
+      for (var i = 0; i < T.length; i++) if (!used[i] && norm(T[i].w) === norm(w)) { used[i] = 1; return i; }
+      return null;
+    });
+    bonusSolve();
+  }
+  function bonusSolve() {
+    var b = bstate();
+    b.solved = true; save();
+    bonusMsg = ""; bonusFlash = true;
+    chime();
+    refreshBonus();
+    later(function () {
+      var t = screenEl.querySelector(".tr-ticket");
+      if (t) t.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+    }, 1300);
+  }
+  function bonusTranslate(i) {
+    var b = bstate();
+    if (!b.solved || b.tr != null) return;
+    b.tr = i; save();
+    var right = i === rightIndex(BONUS);
+    if (right) punch(); else thud();
+    bonusMsg = "";
+    refreshBonus();
+    later(sink, right ? 1100 : 2600);
+  }
+  // the moment: everything but the sentence falls away, the lights dim, and the meaning arrives on its own
+  function sink() {
+    var el = screenEl.querySelector(".bonus");
+    if (!el) return;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    el.classList.add("sinking");
+    if (REVEAL) appEl.classList.add("hush");
+    later(function () { el.classList.add("sunk"); }, 1200);
+    later(function () { el.classList.add("dawn"); }, 2400);
+    later(function () { if (slides[state.slide].type === "bonus") go(state.slide + 1); }, REVEAL ? 9000 : 6000);
+  }
+
+  /* ───────── the reveal (Dad's link only: every word of it comes from the sealed file) ───────── */
+
+  function revealCols() {
+    var n = 0;
+    REVEAL.lines.forEach(function (l) { n = Math.max(n, String(l).length); });
+    return Math.max(12, n + 2);
+  }
+  function revealHTML() {
+    var R = REVEAL, k = R.ticket, cols = revealCols();
+    return '<div class="reveal">' +
+      '<div class="board flaps" style="--cols:' + cols + '"><div class="board-head"><span>' + esc(R.head) + '</span><span class="cy">' + esc(R.headCy || "") + "</span></div>" +
+      R.lines.map(function () { return flapRowHTML(cols); }).join("") + "</div>" +
+      '<div class="rv-sub">' + esc(R.sub || "") + "</div>" +
+      '<div class="gold-ticket"><div class="gk"><span>' + esc(k.kicker) + "</span><span>" + esc(k.no || "") + "</span></div>" +
+      '<div class="gt">' + esc(k.title) + "</div>" +
+      "<dl>" + k.rows.map(function (r) { return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>"; }).join("") + "</dl>" +
+      '<div class="gfoot"><span>' + esc(k.foot || "") + '</span><div class="gstamp"><span class="k">' + esc(k.stamp[0]) + '</span><span class="a">' + esc(k.stamp[1]) + "</span></div></div></div>" +
+      '<div class="rv-after">' + R.after.map(function (p, i) { return '<p' + (i === 0 ? ' class="big"' : "") + ">" + esc(p) + "</p>"; }).join("") + "</div>" +
+      "</div>";
+  }
+  function playReveal() {
+    var el = screenEl.querySelector(".reveal");
+    if (!el) return;
+    appEl.classList.add("lit");
+    stripEl.classList.add("hide");
+    var cols = revealCols(), rows = el.querySelectorAll(".board .frow");
+    function on(node, fn) { if (!node) return; node.classList.add("on"); node.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" }); if (fn) fn(); }
+    later(announceChime, 600);
+    var t = 2600;
+    REVEAL.lines.forEach(function (line, i) { t = Math.max(flapTo(rows[i], fit(line, cols, "centre"), t, true), t) + 800; });
+    later(function () { on(el.querySelector(".rv-sub")); }, t + 300);
+    later(function () { on(el.querySelector(".gold-ticket"), punch); }, t + 1900);
+    later(function () { on(el.querySelector(".gstamp"), thud); }, t + 3300);
+    later(function () { chime(); confetti(reduceMotion ? 60 : 280); }, t + 3700);
+    var after = el.querySelectorAll(".rv-after p"), at = t + 5200;
+    for (var i = 0; i < after.length; i++) (function (p, ms) { later(function () { on(p); }, ms); })(after[i], at + i * 2300);
+    later(function () { el.classList.add("done"); stripEl.classList.remove("hide"); }, at + after.length * 2300);
   }
 
   /* ───────── answering and moving ───────── */
@@ -459,7 +662,7 @@
         go(j); return;
       }
     }
-    go(slides.length - 2);
+    go(BONUS && !(state.bonus && state.bonus.tr != null) ? slides.length - 2 : slides.length - 1);
   }
   function restart() {
     if (!confirm("Start again from the beginning? Your answers so far will be cleared.")) return;
@@ -557,9 +760,12 @@
       '<div class="muted">Slide ' + (state.slide + 1) + " of " + slides.length + (sl.type === "question" ? " · answer: <b>" + esc(sl.q.a) + "</b>" : "") + "</div>" +
       "<h3>Jump to</h3>" +
       '<div class="btns"><button type="button" data-jump="0">Title</button>' + jumps +
-      '<button type="button" data-jump="' + (slides.length - 2) + '">Final score</button><button type="button" data-jump="' + (slides.length - 1) + '">Last board</button></div>' +
+      '<button type="button" data-jump="' + slides.findIndex(function (x) { return x.type === "final"; }) + '">Final score</button>' +
+      (BONUS ? '<button type="button" data-jump="' + (slides.length - 2) + '">Bonus</button>' : "") +
+      '<button type="button" data-jump="' + (slides.length - 1) + '">Ending</button></div>' +
       "<h3>Answers</h3>" +
-      '<div class="btns"><button type="button" data-host="fill">Answer everything (mostly right)</button><button type="button" data-host="reset">Clear all answers</button></div>';
+      '<div class="btns"><button type="button" data-host="fill">Answer everything (mostly right)</button><button type="button" data-host="reset">Clear all answers</button>' +
+      (BONUS ? '<button type="button" data-host="unbonus">Reset the bonus</button>' : "") + "</div>";
   }
   hostEl.addEventListener("click", function (e) {
     var b = e.target.closest("[data-host],[data-jump]");
@@ -568,6 +774,7 @@
     var a = b.dataset.host;
     if (a === "close") toggleHost(false);
     else if (a === "reset") { state = { slide: state.slide, picks: {} }; save(); render(); }
+    else if (a === "unbonus") { delete state.bonus; save(); render(); }
     else if (a === "fill") {
       slides.forEach(function (s) {
         if (s.type === "question") { var r = rightIndex(s.q); state.picks[qid(s.ri, s.qi)] = s.qn % 5 === 0 ? (r + 1) % s.q.options.length : r; }
@@ -603,9 +810,12 @@
 
   appEl.addEventListener("click", function (e) {
     ac();
-    var b = e.target.closest("[data-pick],[data-act]");
-    if (!b) return;
+    var b = e.target.closest("[data-pick],[data-act],[data-place],[data-unplace],[data-tr]");
+    if (!b || b.disabled) return;
     if (b.dataset.pick != null) { pick(+b.dataset.pick); return; }
+    if (b.dataset.place != null) { bonusPlace(+b.dataset.place); return; }
+    if (b.dataset.unplace != null) { bonusUnplace(+b.dataset.unplace); return; }
+    if (b.dataset.tr != null) { bonusTranslate(+b.dataset.tr); return; }
     var a = b.dataset.act;
     if (a === "start") go(1);
     else if (a === "resume") resume();
@@ -613,6 +823,7 @@
     else if (a === "next") next();
     else if (a === "back") prev();
     else if (a === "again") restart();
+    else if (a === "showme") bonusShowMe();
   });
   $("#snd").addEventListener("click", function () { setSound(!soundOn); ac(); });
 
