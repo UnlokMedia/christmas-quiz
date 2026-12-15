@@ -1,6 +1,6 @@
 /*
-  THE TAYLOR CHRISTMAS QUIZ: the questions
-  ========================================
+  THE BIG FAT QUIZ 2026: the questions
+  ====================================
   This file is public (it's part of the website). Keep anything secret in
   ../src/secret.json instead. After editing, run  node src/build.mjs  from the
   quiz folder, then refresh the page.
@@ -14,14 +14,14 @@
 */
 
 window.QUIZ = {
-  showName: "The Taylor Christmas Quiz",
-  showNameCy: "Cwis Nadolig Teulu Taylor",
+  showName: "The Big Fat Quiz 2026",
+  showNameCy: "Y Cwis Mawr Tew",
   special: "Christmas edition",
   specialCy: "Rhifyn Nadolig",
-  boardHead: "Christmas Day 2026",
+  boardHead: "Quiz night 2026",
   boardHeadCy: "Test copy · not final",
   flap: "TEST RUN NO. 1",                 // flaps up on the title board (22 letters max)
-  welcome: "You're the first to play it, so this is a test run and some questions aren't final yet. Play it through and let us know if anything's broken or confusing. No spoilers for the others!",
+  welcome: "I'm making this for a quiz night with friends, and you're the first to play it. Some questions aren't final yet, so let me know if anything's broken or confusing. No spoilers!",
 
   rounds: [
     /* ───────────────────────── ROUND 1 ───────────────────────── */
@@ -192,35 +192,35 @@ window.QUIZ = {
     },
 
     /* ───────────────────────── ROUND 5 ─────────────────────────
-       FAMILY ROUND. Kept light for now. These are placeholders: swap in real in-jokes!
-       Lines marked EDIT need checking before you send the link. */
+       THE QUIZMASTER ROUND. Kept light for now. These are placeholders:
+       swap in real questions about Andy. Lines marked EDIT need checking. */
     {
-      title: "All in the Family",
-      short: "Family",
-      subtitle: "How well do you know this lot?",
-      rules: "Three questions, one point each. Arguments may continue on Christmas Day.",
+      title: "The Quizmaster Round",
+      short: "Quizmaster",
+      subtitle: "How well do you know Andy?",
+      rules: "Three questions, one point each. The quizmaster's decision is final.",
       questions: [
         {
-          q: "Who said it? 'I'm just resting my eyes.'",
-          options: ["Dad", "Mum", "Izzy", "Andy"],
-          a: "Dad"                                     // EDIT
+          q: "What does Andy order from the takeaway, every single time?",
+          options: ["Chicken tikka masala", "Salt and pepper chips", "Fish and chips", "A large pepperoni"],
+          a: "Salt and pepper chips"                   // EDIT
         },
         {
-          q: "Who is most likely to say 'it's only twenty minutes up the road' about a two-hour drive?",
-          options: ["Dad", "Mum", "Izzy", "Andy"],
-          a: "Dad"                                     // EDIT
+          q: "Which Christmas film can Andy quote word for word?",
+          options: ["Home Alone", "Elf", "Die Hard", "Love Actually"],
+          a: "Elf"                                     // EDIT
         },
         {
-          q: "Who took the longest to put the Christmas tree up this year?",
-          options: ["Dad", "Mum", "Izzy", "Andy"],
-          a: "Mum"                                     // EDIT
+          q: "How long does it take Andy to get out of the house?",
+          options: ["Five minutes", "Fifteen minutes", "Half an hour", "Bring a book"],
+          a: "Bring a book"                            // EDIT
         }
       ]
     },
 
     /* ───────────────────────── ROUND 6 ─────────────────────────
-       The public version of the Welsh round. (Dad's link plays a
-       different version, kept in ../src/secret.json.) */
+       The Welsh round. Its words and the last board can be swapped
+       for a private version: see ../src/secret.json. */
     {
       title: "Dysgu Cymraeg",
       short: "Cymraeg",
@@ -245,6 +245,6 @@ window.QUIZ = {
     head: "Next service",
     headCy: "Gwasanaeth nesaf",
     lines: ["NADOLIG LLAWEN", "A BLWYDDYN", "NEWYDD DDA"],
-    foot: "Thanks for testing! If anything looks wrong, tell Andy & Izzy before the big day."
+    foot: "Thanks for testing! If anything looks wrong, let Andy know before quiz night."
   }
 };

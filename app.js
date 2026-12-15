@@ -1,4 +1,4 @@
-/* The Taylor Christmas Quiz: the engine. One player, marked as they go.
+/* The Big Fat Quiz 2026: the engine. One player, marked as they go.
    Questions live in questions.js. You shouldn't need to edit this file. */
 (async function () {
   "use strict";
@@ -56,7 +56,7 @@
   var SMALL_PRINT = [
     "Not transferable. Valid for one answer only.",
     "No conferring. You're on your own for this one.",
-    "Issued subject to the conditions of the Taylor family.",
+    "Issued subject to the conditions of the quizmaster.",
     "Please keep your ticket until the end of the line."
   ];
   var TICK = '<svg class="tick" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="M14 52 C 22 58, 30 68, 38 84 C 52 52, 70 28, 94 8"/></svg>';
@@ -307,7 +307,7 @@
       : p >= 0.8 ? "First class travel."
       : p >= 0.6 ? "Standard class. Perfectly respectable."
       : p >= 0.4 ? "Delayed, but you got there in the end."
-      : "Rail replacement bus service. Better luck on Christmas Day.";
+      : "Rail replacement bus service. Better luck on quiz night.";
     return n + " out of " + of + ". " + line;
   }
 
@@ -567,7 +567,7 @@
     hostEl.innerHTML =
       '<button type="button" class="close" data-host="close">Close</button>' +
       "<h3>Preview tools</h3>" +
-      '<p class="muted">This is Dad\'s version, with progress kept apart from his. Only this link shows this panel.</p>' +
+      '<p class="muted">Preview link: progress is kept apart from any other link. Only this link shows this panel.</p>' +
       '<div class="muted">Slide ' + (state.slide + 1) + " of " + slides.length + (sl.type === "question" ? " · answer: <b>" + esc(sl.q.a) + "</b>" : "") + "</div>" +
       "<h3>Jump to</h3>" +
       '<div class="btns"><button type="button" data-jump="0">Title</button>' + jumps +

@@ -1,4 +1,4 @@
-/* The Taylor Christmas Quiz: sound effects, all made in the browser (no audio files).
+/* The Big Fat Quiz 2026: sound effects, all made in the browser (no audio files).
    Each function takes an AudioContext, a node to play into and a start time,
    so the same code plays live and can be rendered offline for checking.
    The sounds are modelled on the real objects: split-flap boards, a ticket
