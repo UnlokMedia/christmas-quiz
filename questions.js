@@ -155,7 +155,7 @@ window.QUIZ = {
     /* ───────────────────────── ROUND 4 ───────────────────────── */
     {
       title: "Lost Property",
-      short: "Odds & ends",
+      short: "Oddments",
       subtitle: "Odds, ends and anniversaries",
       rules: "Five questions, one point each. Please collect your belongings.",
       questions: [
@@ -192,33 +192,6 @@ window.QUIZ = {
     },
 
     /* ───────────────────────── ROUND 5 ─────────────────────────
-       THE QUIZMASTER ROUND. Kept light for now. These are placeholders:
-       swap in real questions about Andy. Lines marked EDIT need checking. */
-    {
-      title: "The Quizmaster Round",
-      short: "Quizmaster",
-      subtitle: "How well do you know Andy?",
-      rules: "Three questions, one point each. The quizmaster's decision is final.",
-      questions: [
-        {
-          q: "What does Andy order from the takeaway, every single time?",
-          options: ["Chicken tikka masala", "Salt and pepper chips", "Fish and chips", "A large pepperoni"],
-          a: "Salt and pepper chips"                   // EDIT
-        },
-        {
-          q: "Which Christmas film can Andy quote word for word?",
-          options: ["Home Alone", "Elf", "Die Hard", "Love Actually"],
-          a: "Elf"                                     // EDIT
-        },
-        {
-          q: "How long does it take Andy to get out of the house?",
-          options: ["Five minutes", "Fifteen minutes", "Half an hour", "Bring a book"],
-          a: "Bring a book"                            // EDIT
-        }
-      ]
-    },
-
-    /* ───────────────────────── ROUND 6 ─────────────────────────
        The Welsh round. Its words and the last board can be swapped
        for a private version: see ../src/secret.json. */
     {
