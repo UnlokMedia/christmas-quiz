@@ -195,20 +195,20 @@ window.QUIZ = {
        The Welsh round. Its words and the last board can be swapped
        for a private version: see ../src/secret.json. */
     {
-      title: "Dysgu Cymraeg",
+      title: "The Welsh Round",
       short: "Cymraeg",
-      subtitle: "Welsh for beginners",
-      rules: "What's the Welsh in English? One point a word. Keep your tickets: you'll need them at the end of the line.",
+      subtitle: "Every answer is a Welsh word",
+      rules: "Every answer is a Welsh word. One point each. Keep your tickets: you'll need them at the end of the line.",
       tray: "Tickets collected",
       welsh: true,
       questions: [
-        { q: "Nadolig",  options: ["Snow", "Christmas", "Holiday", "Winter"], a: "Christmas" },
-        { q: "eira",     options: ["Air", "Rain", "Snow", "Ice"], a: "Snow" },
-        { q: "trên",     options: ["Tram", "Bridge", "Rain", "Train"], a: "Train" },
-        { q: "llawen",   options: ["Merry", "Lawn", "Lemon", "Sad"], a: "Merry" },
-        { q: "blwyddyn", options: ["Week", "Year", "Blue", "Wedding"], a: "Year" },
-        { q: "newydd",   options: ["Old", "Happy", "New", "News"], a: "New" },
-        { q: "cwtch",    options: ["Couch", "Cough", "Catch", "Cuddle"], a: "Cuddle", note: "There's no proper English word for it. 'Cuddle' will have to do." }
+        { q: "Plygain is a Welsh tradition of carol singing in the small hours. On which day is it sung?", options: ["Nadolig", "Pasg", "Calan", "Gŵyl Dewi"], a: "Nadolig", en: "Christmas", note: "Pasg is Easter, Calan is New Year's Day and Gŵyl Dewi is St David's Day." },
+        { q: "Snowdon's Welsh name, Yr Wyddfa, has nothing to do with snow. What is the Welsh word for snow?", options: ["Glaw", "Eira", "Niwl", "Rhew"], a: "Eira", en: "snow", note: "Glaw is rain, niwl is mist and rhew is frost." },
+        { q: "The Ffestiniog Railway in Gwynedd runs steam trains. Which Welsh word for train is on its signs?", options: ["Bws", "Tacsi", "Trên", "Awyren"], a: "Trên", en: "train" },
+        { q: "Complete the Welsh for Merry Christmas: \"Nadolig ___\"", options: ["Llawen", "Hapus", "Mawr", "Da"], a: "Llawen", en: "merry" },
+        { q: "In Welsh, December is Rhagfyr. What is the Welsh word for a whole year?", options: ["Wythnos", "Mis", "Blwyddyn", "Diwrnod"], a: "Blwyddyn", en: "year", note: "Wythnos is a week, mis a month and diwrnod a day." },
+        { q: "Newport's Welsh name, Casnewydd, means \"new castle\". Which Welsh word for new is hiding in it?", options: ["Hen", "Newydd", "Mawr", "Bach"], a: "Newydd", en: "new", note: "Hen is old, mawr is big and bach is small." },
+        { q: "Which Welsh word means a cuddle, and also the cosy cupboard under the stairs?", options: ["Hiraeth", "Cariad", "Cwtch", "Hwyl"], a: "Cwtch", en: "cuddle" }
       ]
     }
   ],

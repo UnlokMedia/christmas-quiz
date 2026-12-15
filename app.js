@@ -180,7 +180,7 @@
       }).join("") + "</div>" + (cap ? '<div class="route-cap">' + esc(cap) + "</div>" : "") + "</div>";
   }
   function whereText(sl) {
-    return sl.type === "question" ? "Round " + (sl.ri + 1) + " · " + (sl.r.welsh ? "Word " : "Question ") + (sl.qi + 1) + " of " + sl.r.questions.length
+    return sl.type === "question" ? "Round " + (sl.ri + 1) + " · " + "Question " + (sl.qi + 1) + " of " + sl.r.questions.length
       : sl.type === "round" ? "Round " + (sl.ri + 1) + " of " + ROUNDS.length
       : sl.type === "ending" ? "End of the line"
       : sl.type === "final" ? "Terminus" : "Between stations";
@@ -260,7 +260,7 @@
     }
 
     else if (sl.type === "question") {
-      html = routeHTML(sl.ri, whereText(sl)) + (sl.r.welsh ? signHTML(sl) : ticketHTML(sl));
+      html = routeHTML(sl.ri, whereText(sl)) + ticketHTML(sl);
     }
 
     else if (sl.type === "scores" || sl.type === "final") {
@@ -345,20 +345,6 @@
       "</div>";
   }
 
-  function signHTML(sl) {
-    var q = sl.q, picked = state.picks[qid(sl.ri, sl.qi)], right = rightIndex(q), done = picked != null;
-    return '<div class="sign-wrap q-wrap' + (done ? " answered" + (picked === right ? " got" : " missed") : "") + '">' +
-      '<div class="counter">What is it in English?</div>' +
-      '<div class="sign"><div class="cy">' + esc(q.q) + '</div><div class="rule"></div>' +
-      '<div class="en"><span class="q">?</span><span class="ans">' + esc(q.a) + "</span></div></div>" +
-      '<div class="signopts">' + q.options.map(function (o, i) {
-        var cls = "sopt" + (i === right ? " right" : "") + (i === picked ? " picked" : "");
-        return '<button type="button" class="' + cls + '" data-pick="' + i + '"' + (done ? " disabled" : "") + '><span class="l">' + (i + 1) + "</span>" + esc(o) + "</button>";
-      }).join("") + "</div>" +
-      (q.note ? '<div class="sign-note">' + esc(q.note) + "</div>" : "") +
-      "</div>";
-  }
-
   // the Welsh round's tickets, along the bottom of its questions and the last screen
   function renderTray(sl, animateLast) {
     var ri = ROUNDS.length - 1, r = ROUNDS[ri];
@@ -369,7 +355,7 @@
     for (var i = 0; i < upto; i++) {
       var q = r.questions[i], got = state.picks[qid(ri, i)] === rightIndex(q);
       var tilt = ((i * 37) % 7) - 3;
-      stubs.push('<div class="stub' + (animateLast && i === upto - 1 ? " new" : "") + (got ? "" : " miss") + '" style="--tilt:' + tilt + 'deg"><div class="w">' + esc(q.q) + '</div><div class="e">' + esc(String(q.a).toLowerCase()) + "</div></div>");
+      stubs.push('<div class="stub' + (animateLast && i === upto - 1 ? " new" : "") + (got ? "" : " miss") + '" style="--tilt:' + tilt + 'deg"><div class="w">' + esc(q.a) + '</div><div class="e">' + esc(String(q.en || "").toLowerCase()) + "</div></div>");
     }
     trayEl.hidden = false;
     trayEl.classList.toggle("at-end", sl.type === "ending");
@@ -434,7 +420,7 @@
     // redraw the question in its answered state, without re-issuing the ticket
     var wrap = screenEl.querySelector(".q-wrap");
     var tmp = document.createElement("div");
-    tmp.innerHTML = sl.r.welsh ? signHTML(sl) : ticketHTML(sl);
+    tmp.innerHTML = ticketHTML(sl);
     var fresh = tmp.firstChild;
     fresh.classList.add("just");
     wrap.parentNode.replaceChild(fresh, wrap);
