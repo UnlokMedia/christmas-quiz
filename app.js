@@ -716,6 +716,8 @@
   /* ───────── start ───────── */
 
   buildSlides();
+  // every visit opens on the title screen, which offers "Carry on" or "Start again"
+  state.slide = 0;
   hangFestoon();
   setSound(soundOn);
   if (mode === "preview") {
